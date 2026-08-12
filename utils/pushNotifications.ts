@@ -1,0 +1,62 @@
+// utils/pushNotifications.ts
+import { createClient } from '@/utils/supabase/client';
+import { toast } from "sonner";
+
+const VAPID_PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!;
+
+function urlBase64ToUint8Array(base64String: string) {
+  const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const rawData = window.atob(base64);
+  const outputArray = new Uint8Array(rawData.length);
+  for (let i = 0; i < rawData.length; ++i) {
+    outputArray[i] = rawData.charCodeAt(i);
+  }
+  return outputArray;
+}
+
+export async function subscribeUserToPush(leadTimeHours: number): Promise<boolean> {
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+    toast.error("Push notifications are not supported on this browser.");
+    return false;
+  }
+
+  // Request permission
+  const permission = await Notification.requestPermission();
+  if (permission !== 'granted') {
+    toast.warning("Notification permission was denied.");
+    return false;
+  }
+
+  const registration = await navigator.serviceWorker.ready;
+  
+  let subscription = await registration.pushManager.getSubscription();
+  if (!subscription) {
+    subscription = await registration.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
+    });
+  }
+
+  // Save push subscription and chosen lead-time preference to Supabase
+  const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+
+  if (!user) return false;
+
+  const { error } = await supabase
+    .from('user_push_subscriptions')
+    .upsert({
+      user_id: user.id,
+      subscription: subscription.toJSON(),
+      lead_time_hours: leadTimeHours,
+      updated_at: new Date().toISOString(),
+    }, { onConflict: 'user_id' });
+
+  if (error) {
+    console.error('Error saving subscription:', error);
+    return false;
+  }
+
+  return true;
+}
