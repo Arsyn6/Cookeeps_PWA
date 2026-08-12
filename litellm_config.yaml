@@ -1,5 +1,0 @@
-model_list:
-  - model_name: gemini-2.5-flash
-    litellm_params:
-      model: gemini/gemini-2.5-flash
-      api_key: "AQ.Ab8RN6I1tIZpbx4SqxCfzjDFpy4_iUP_wPbXMbuBofbV_p2k5Q"  
