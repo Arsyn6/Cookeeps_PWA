@@ -29,6 +29,7 @@
   --color-nav-link: var(--color-brand-surface);
   --color-nav-hover: var(--color-brand-neutral);
 
+  --spacing-nav-height: 4rem;
 }
 
 @layer base {

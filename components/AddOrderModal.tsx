@@ -349,7 +349,7 @@ export default function AddOrderModal({ isOpen, onClose, availableProducts }: Ad
           <div className="flex items-center justify-between pt-4 border-t border-brand-neutral-100">
             
             {/* Display Total Price */}
-            <span className="text-lg font-extrabold text-brand-action font-mono text-shadow-sm">
+            <span className="text-lg font-black text-brand-action font-mono text-shadow-sm">
               Rp {orderTotal.toLocaleString("id-ID")}
             </span>
 

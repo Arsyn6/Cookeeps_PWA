@@ -17,7 +17,7 @@ export default function OrderSection() {
   } = useOrdersPage();
 
   return (
-    <section className="w-full p-5 sm:p-6 bg-brand-surface border border-brand-neutral/10 rounded-2xl shadow-sm shadow-brand-neutral/40 space-y-5">
+    <section className="w-full p-5 sm:p-6 bg-brand-surface border border-brand-neutral/10 rounded-2xl shadow-sm space-y-5">
       <h1 className="text-nav-bg text-xl font-bold">All Orders</h1>
 
       {/* Control Panel */}
