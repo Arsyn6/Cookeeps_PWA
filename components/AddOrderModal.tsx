@@ -12,7 +12,7 @@ interface AddOrderModalProps {
 
 type OrderItemForm = {
   product_id: string;
-  quantity: number;
+  quantity: number | string; // Allow string for input binding, will be converted to number on submit
   price_at_sale: number;
   name: string;
 };
@@ -41,7 +41,7 @@ export default function AddOrderModal({ isOpen, onClose, availableProducts }: Ad
 
   // Calculator. Compiles the total on every item array mutation
   const orderTotal = selectedItems.reduce((sum, item) => {
-    return sum + (item.price_at_sale * item.quantity);
+    return sum + (item.price_at_sale * Number(item.quantity) || 0);
   }, 0);
 
 
@@ -129,7 +129,7 @@ export default function AddOrderModal({ isOpen, onClose, availableProducts }: Ad
       // Otherwise, change the quantity
       return {
         ...item,
-        quantity: Math.max(1, Number(value)), // Prevents 0 or negative quantities
+        quantity: value === "" ? "" : Math.max(0, Number(value)), // Prevents 0 or negative quantities
       };
     });
 
@@ -219,17 +219,17 @@ export default function AddOrderModal({ isOpen, onClose, availableProducts }: Ad
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm animate-fade-in">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm animate-fade-in">
       <div className="w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl flex flex-col max-h-[90vh]">
         
         {/* Modal Header */}
-        <div className="flex items-center justify-between border-b border-gray-100 p-5">
-          <h2 className="text-xl font-bold font-soft-sans text-gray-800">
+        <div className="flex items-center justify-between border-b border-brand-neutral-100 p-5">
+          <h2 className="text-xl font-bold font-soft-sans text-brand-primary">
             {editingOrder ? "Edit Order Detail" : "Add Order"}
           </h2>
           <button 
             onClick={onClose} 
-            className="rounded-lg p-2 text-gray-400 hover:bg-gray-50 hover:text-gray-600 transition"
+            className="rounded-lg p-2 text-brand-primary-400 hover:bg-brand-primary-50 hover:text-brand-primary-600 transition"
           >
             ✕ 
           </button>
@@ -238,19 +238,19 @@ export default function AddOrderModal({ isOpen, onClose, availableProducts }: Ad
         {/* Modal Body */}
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-5 space-y-4 font-soft-data">
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-1">Customer Name</label>
+            <label className="block text-sm font-semibold text-brand-primary mb-1">Customer Name</label>
             <input
               type="text"
               required
               placeholder="Jane Doe"
               value={customerName}
               onChange={(e) => setCustomerName(e.target.value)}
-              className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm text-gray-900 focus:border-brand-primary focus:outline-none"
+              className="w-full rounded-xl border border-brand-neutral-100 px-4 py-2.5 text-sm text-brand-primary focus:border-brand-primary focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-1">Customer Number</label>
+            <label className="block text-sm font-semibold text-brand-primary mb-1">Customer Number</label>
             <input
               type="tel"
               required
@@ -258,26 +258,26 @@ export default function AddOrderModal({ isOpen, onClose, availableProducts }: Ad
               placeholder="628xxxxxxxx"
               value={customerPhone}
               onChange={(e) => setCustomerPhone(sanitizeIndonesianPhone(e.target.value))}
-              className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm text-gray-900 focus:border-brand-primary focus:outline-none font-mono"
+              className="w-full rounded-xl border border-brand-neutral-100 px-4 py-2.5 text-sm text-brand-primary focus:border-brand-primary focus:outline-none font-mono"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-1">Due Date</label>
+            <label className="block text-sm font-semibold text-brand-primary mb-1">Due Date</label>
             <input
               type="datetime-local"
               value={dueDate}
               onChange={(e) => setDueDate(e.target.value)}
-              className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm text-gray-900 focus:border-brand-primary focus:outline-none"
+              className="w-full rounded-xl border border-brand-neutral-100 px-4 py-2.5 text-sm text-brand-primary focus:border-brand-primary focus:outline-none"
             />
           </div>
 
-          <hr className="border-gray-100 my-4" />
+          <hr className="border-brand-neutral-100 my-4" />
 
           {/* Dynamic Item List Subsegment */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <label className="text-sm font-semibold text-gray-700">Order Items</label>
+              <label className="text-sm font-semibold text-brand-primary">Order Items</label>
                 <button type="button" onClick={handleAddItemRow} className="text-xs font-bold text-brand-primary hover:underline">
                   + Add Item
                 </button>
@@ -290,19 +290,19 @@ export default function AddOrderModal({ isOpen, onClose, availableProducts }: Ad
             )}
 
             {selectedItems.map((item, index) => (
-              <div key={index} className="flex items-center gap-2 rounded-xl bg-gray-50 p-2 border border-gray-100">
+              <div key={index} className="flex items-center gap-2 rounded-xl bg-brand-neutral-50 p-2 border border-brand-neutral-100">
                 <select
                   required
                   value={item.product_id ?? ""}
                   onChange={(e) => handleItemChange(index, "product_id", e.target.value)}
-                  className="flex-1 rounded-lg border border-gray-200 bg-white p-2 text-xs text-gray-900 focus:outline-none disabled:opacity-70"
+                  className="flex-1 rounded-lg border border-brand-neutral-100 bg-white p-1 text-xs text-brand-primary focus:outline-none disabled:opacity-70"
                 >
                   {/* If product_id is empty, show a placeholder option */}
                   {(!item.product_id) && <option value="">Select a product...</option>}
 
                   {availableProducts.map((p) => (
                     <option key={p.id} value={p.id}>
-                      {p.name} (Stock: {p.stock}) (Rp {p.price.toLocaleString("id-ID")})
+                      {p.name} (Stock: {p.stock})
                     </option>
                   ))}
                 </select>
@@ -312,8 +312,13 @@ export default function AddOrderModal({ isOpen, onClose, availableProducts }: Ad
                   min="1"
                   required
                   value={item.quantity}
-                  onChange={(e) => handleItemChange(index, "quantity", Number(e.target.value))}
-                  className="w-16 rounded-lg border border-gray-200 bg-white p-2 text-xs text-center text-gray-900 focus:outline-none disabled:opacity-70"
+                  onChange={(e) => handleItemChange(index, "quantity", e.target.value)}
+                  onBlur={() => {
+                    if (!item.quantity || Number(item.quantity) < 1) {
+                      handleItemChange(index, "quantity", 1);
+                    }
+                  }}
+                  className="w-16 rounded-lg border border-brand-neutral-100 bg-white p-2 text-xs text-center text-brand-primary focus:outline-none disabled:opacity-70"
                 />
 
                   <button 
@@ -326,27 +331,25 @@ export default function AddOrderModal({ isOpen, onClose, availableProducts }: Ad
             ))}
           </div>
 
-          <hr className="border-gray-100 my-4" />
+          <hr className="border-brand-neutral-100 my-4" />
             
           {/* Extra Notes */}
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-1">Additional Notes (Optional)</label>
+            <label className="block text-sm font-semibold text-brand-primary mb-1">Additional Notes</label>
             <textarea
               rows={2}
               placeholder="Example: No cheese, add birthday message..."
               value={extraNotes}
               onChange={(e) => setExtraNotes(e.target.value)}
-              className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm text-gray-900 focus:border-brand-primary focus:outline-none resize-none"
+              className="w-full rounded-xl border border-brand-neutral-100 px-4 py-2.5 text-sm text-brand-primary focus:border-brand-primary focus:outline-none resize-none"
             />
           </div>
 
-          <hr className="border-gray-100 my-4" />
-
-            {/* Display Total Price & Submit Button */}
-            <div className="flex items-center justify-between pt-4 border-t border-gray-100">
-
+          {/* Display Total Price & Submit Button */}
+          <div className="flex items-center justify-between pt-4 border-t border-brand-neutral-100">
+            
             {/* Display Total Price */}
-            <span className="text-lg font-extrabold text-gray-800 font-mono">
+            <span className="text-lg font-extrabold text-brand-action font-mono text-shadow-sm">
               Rp {orderTotal.toLocaleString("id-ID")}
             </span>
 

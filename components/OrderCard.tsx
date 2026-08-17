@@ -16,6 +16,7 @@ export default function OrderCard({ order }: OrderCardProps) {
   const isAdmin = useOrderStore((state) => state.isAdmin);
 
   // Compute total properties across nested items dynamically
+  const itemsList = order.items || [];
   const totalItemTypesCount = order.items.length;
   const totalQuantity = order.items.reduce((sum, item) => sum + item.quantity, 0);
   const totalPrice = order.items.reduce((sum, item) => sum + (item.price_at_sale * item.quantity), 0);
@@ -105,7 +106,7 @@ export default function OrderCard({ order }: OrderCardProps) {
       >
         <div className="flex items-center gap-3">
           <div className="flex-shrink-0">
-            {paymentStyles[order.payment_status].icon}
+            {paymentStyles[order.payment_status]?.icon}
           </div>
           
           <div className="space-y-1">
@@ -114,7 +115,7 @@ export default function OrderCard({ order }: OrderCardProps) {
                 {order.customer_name}
               </h3>
               
-              <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${paymentStyles[order.payment_status].bg} ${paymentStyles[order.payment_status].text} ${paymentStyles[order.payment_status].border}`}>
+              <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${paymentStyles[order.payment_status]?.bg} ${paymentStyles[order.payment_status]?.text} ${paymentStyles[order.payment_status]?.border}`}>
                 {order.payment_status}
               </span>
 
@@ -124,7 +125,7 @@ export default function OrderCard({ order }: OrderCardProps) {
             </div>
             
             <p className="text-xs text-brand-neutral/70">
-              Menu Items: <span className="font-medium text-brand-neutral">{totalItemTypesCount} types</span> &bull; Total Qty: <span className="font-semibold font-data text-brand-neutral">{totalQuantity} pcs</span>
+              <span className="font-medium text-brand-neutral">{totalItemTypesCount} variants</span>  &bull;  <span className="font-semibold font-data text-brand-neutral">{totalQuantity} stoples</span>
             </p>
           </div>
         </div>
@@ -136,7 +137,7 @@ export default function OrderCard({ order }: OrderCardProps) {
               Rp {totalPrice.toLocaleString("id-ID")}
             </p>
           </div>
-          <span className={`text-brand-neutral/40 transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`}>
+          <span className={`text-brand-neutral/40 justify-right transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`}>
             ▼
           </span>
         </div>
@@ -151,7 +152,7 @@ export default function OrderCard({ order }: OrderCardProps) {
             <div className="space-y-2">
               <p className="text-xs font-bold text-brand-neutral/60 tracking-wider uppercase">Product Breakdown</p>
               <div className="bg-brand-surface border border-brand-neutral/10 rounded-lg overflow-hidden divide-y divide-brand-neutral/5">
-                {order.items.map((item) => (
+                {itemsList.map((item) => (
                   <div key={item.id} className="px-3 py-2.5 flex items-center justify-between text-sm">
                     <div>
                       <p className={`font-semibold ${isClosed ? "text-gray-500" : "text-brand-primary"}`}>{item.name}</p>
@@ -166,12 +167,14 @@ export default function OrderCard({ order }: OrderCardProps) {
                 ))}
               </div>
 
+              {order.due_date && (
               <div className="space-y-1.5 pt-1">
                 <p className="text-xs font-bold text-brand-neutral/60 tracking-wider uppercase">Schedule Details</p>
                 <p className="text-sm text-brand-neutral font-medium">
-                  Due Date / Pickup: <span className={`font-bold font-data ${isClosed ? "text-gray-500" : "text-brand-primary"}`}> {formatDueDate(order.due_date)} WIB</span>
+                  Due date: <span className={`font-bold font-data ${isClosed ? "text-gray-500" : "text-brand-primary"}`}> {formatDueDate(order.due_date)} WIB</span>
                 </p>
               </div>
+              )}
                 
               {order.extra_notes && (
                 <div className="space-y-1 pt-1">
@@ -184,26 +187,26 @@ export default function OrderCard({ order }: OrderCardProps) {
 
               <div className="border-t border-brand-neutral/5 pt-2.5 flex justify-between items-end">
                 <div>
-                  <p className="text-xs text-brand-neutral/50">Total Combined Qty</p>
+                  <p className="text-xs text-brand-neutral/50">Total Qty</p>
                   <p className="text-base font-bold font-data text-brand-neutral">{totalQuantity} Items</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-xs text-brand-neutral/50">Final Invoice Amount</p>
+                  <p className="text-xs text-brand-neutral/50">Invoice Total</p>
                   <p className={`text-xl font-black font-data ${isClosed ? "text-gray-500" : "text-brand-action"}`}>
                     Rp {totalPrice.toLocaleString("id-ID")}
                   </p>
                 </div>
               </div>
 
-              {/* INTERACTIVE FOOTER ACTIONS: Only visible if order is active ('In Progress' or 'Ready') //isadmin &&*/}
+              {/* INTERACTIVE FOOTER ACTIONS: Only visible if order is active */}
               {!isClosed && isAdmin && (
-                <div className="mt-2 pt-3 border-t border-brand-neutral/5 flex flex-wrap justify-between items-center gap-2">
+                <div className="mt-2 pt-3 border-t border-brand-neutral/5 flex justify-between items-center gap-2">
                   {/* Cancel Button */}
                   <button
                     type="button"
                     onClick={handleCancelClick}
                     title="Cancel Order"
-                    className="group flex h-9 w-9 items-center justify-center rounded-xl bg-red-50 text-red-500 hover:bg-red-500 hover:text-white transition-all duration-200"
+                    className="group flex px-2 py-2 items-center justify-center rounded-xl bg-red-50 text-red-500 border border-red/20 hover:bg-red-500 shadow-sm hover:text-white transition-all duration-200"
                   >
                   {/* Cancel Icon */}
                     <svg
@@ -212,7 +215,7 @@ export default function OrderCard({ order }: OrderCardProps) {
                       viewBox="0 0 24 24"
                       strokeWidth={2}
                       stroke="currentColor"
-                      className="h-4 w-4 transition-transform group-hover:scale-110"
+                      className="h-5 w-5 transition-transform group-hover:scale-110"
                     >
                       <path
                         strokeLinecap="round"
@@ -229,12 +232,21 @@ export default function OrderCard({ order }: OrderCardProps) {
                       e.stopPropagation(); 
                       openEditModal(order);
                     }}
-                    className="flex items-center gap-1.5 text-xs font-bold px-3 py-2 border border-brand-neutral/20 text-brand-neutral/80 rounded-xl bg-brand-surface shadow-sm hover:bg-brand-bg/50 transition mr-auto"
+                    className="flex items-center gap-1.5 text-xs px-2 py-2 border border-brand-neutral/20 text-brand-neutral/80 justify-center rounded-xl bg-brand-surface shadow-sm hover:bg-brand-bg/50 transition"
                   >
-                    <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                    <svg 
+                      className="w-5 h-5" 
+                      fill="none" 
+                      viewBox="0 0 24 24" 
+                      stroke="currentColor" 
+                      strokeWidth={2}
+                      >
+                      <path 
+                        strokeLinecap="round" 
+                        strokeLinejoin="round" 
+                        d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" 
+                        />
                     </svg>
-                    Edit
                   </button>
 
                   {/* Send Receipt Button */}
@@ -244,12 +256,16 @@ export default function OrderCard({ order }: OrderCardProps) {
                       e.stopPropagation();
                       setIsReceiptOpen(true);
                     }}
-                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20 transition-colors"
+                    className="flex items-center gap-1.5 px-2 py-2 text-xs justify-center rounded-xl bg-emerald-500/10 text-emerald-600 border border-emerald/20 shadow-sm hover:bg-emerald-500/20 mr-auto transition-colors"
                   >
-                    <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                      <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/>
+                    <svg 
+                      className="w-5 h-5 fill-current" 
+                      viewBox="0 0 24 24"
+                      >
+                      <path 
+                        d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"
+                        />
                     </svg>
-                    Send Receipt
                   </button>
 
                   {/* Status Action Buttons */}
@@ -262,21 +278,27 @@ export default function OrderCard({ order }: OrderCardProps) {
                           updatePaymentStatus(order.id, "Paid");
                         }
                       }}
-                      className="text-xs font-bold px-4 py-2 bg-brand-action text-white rounded-xl shadow-sm hover:opacity-90 transition"
+                      className="text-xs font-bold px-4 py-1 bg-brand-action text-white border border-brand-action/20 rounded-xl shadow-md hover:opacity-90 transition"
                     >
-                      Mark as Paid
+                      Mark As Paid
                     </button>
                   ) : (
                     order.order_status !== "Done" && (
                       <button
                         type="button"
+                        disabled={!isDoneClickable}
                         onClick={(e) => {
                           e.stopPropagation();
                           if (confirm(`Complete order for ${order.customer_name}?`)) {
                             updateOrderStatus(order.id, "Done");
                           }
                         }}
-                        className="text-xs font-bold px-4 py-2 bg-green-600 text-white rounded-xl shadow-sm hover:bg-green-700 transition"
+                        title={!isDoneClickable ? "Order must be Ready before marking as Done" : "Mark as Done"}
+                        className={`text-xs font-bold px-4 py-1 rounded-xl shadow-md transition border ${
+                        isDoneClickable
+                          ? "bg-green-600 text-white border-green-600/20 hover:bg-green-700 user-select: none; cursor-pointer"
+                          : "bg-gray-200 text-gray-400 border-gray-300 cursor-not-allowed"
+                      }`}
                       >
                         Mark As Done ✓
                       </button>

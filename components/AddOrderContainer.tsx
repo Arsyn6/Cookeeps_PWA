@@ -39,7 +39,7 @@ export default function AddOrderContainer() {
         onClick={() => setIsAddOpen(true)}
         type="button"
         title="Add New Order"
-        className="fixed bottom-8 right-8 z-50 flex h-16 w-16 items-center justify-center rounded-full bg-brand-primary text-white shadow-lg shadow-brand-primary/30 hover:opacity-90 active:scale-95 transition-all duration-200 focus:outline-none cursor-pointer"
+        className="fixed bottom-8 right-8 z-45 flex h-16 w-16 items-center justify-center rounded-full bg-brand-primary text-white shadow-lg shadow-brand-primary/30 hover:opacity-90 active:scale-95 transition-all duration-200 focus:outline-none cursor-pointer"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"

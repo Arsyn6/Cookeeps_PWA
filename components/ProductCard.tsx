@@ -90,7 +90,7 @@ export default function ProductCard({
         <div>
           <p className="text-[9px] font-bold text-brand-neutral uppercase tracking-wider">Stock Count</p>
           <p className="text-base font-black text-brand-primary">
-            {product.currentStock} <span className="text-[10px] font-normal text-brand-neutral/90">toples</span>
+             {Math.max(0, product.currentStock)} <span className="text-[10px] font-normal text-brand-neutral/90">toples</span>
           </p>
         </div>
 
@@ -113,7 +113,7 @@ export default function ProductCard({
                 value={localStock}
                 onChange={(e) => {
                   const val = parseInt(e.target.value, 10);
-                  setLocalStock(isNaN(val) ? 0 : val);
+                  setLocalStock(isNaN(val) ? 0 : Math.max(0, val));
                 }}
                 className="w-12 text-center bg-transparent border-none text-xs font-black text-brand-primary focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               />

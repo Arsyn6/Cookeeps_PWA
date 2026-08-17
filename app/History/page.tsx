@@ -17,7 +17,7 @@ export default function HistoryPage() {
         <HistoryTabs activeTab={activeTab} setActiveTab={setActiveTab} />
 
         {activeTab === "orders" && (
-          <section className="space-y-4 animate-in fade-in duration-150">
+          <section className="space-y-4 animate-in duration-150 fade-in">
             {historicalOrders.length > 0 ? (
               <div className="space-y-3">
                 {historicalOrders.map((order) => (
@@ -45,7 +45,7 @@ export default function HistoryPage() {
         )}
 
         {activeTab === "stock" && (
-          <section className="bg-brand-surface border border-brand-neutral/10 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4 animate-in fade-in duration-150">
+          <section className="bg-brand-surface border border-brand-neutral/10 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4 animate-in duration-150 fade-in">
             <h2 className="text-nav-bg text-base font-bold">Stock Log Timeline</h2>
             <StockLogTable logs={stockLogs} isLoading={isLoadingLogs} />
           </section>

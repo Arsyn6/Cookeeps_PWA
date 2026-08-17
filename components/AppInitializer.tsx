@@ -7,6 +7,7 @@ export default function AppInitializer({ children }: { children: React.ReactNode
   const syncOfflineData = useOrderStore((state) => state.syncOfflineData);
   const fetchOrders = useOrderStore((state) => state.fetchOrders);
   const fetchProducts = useOrderStore((state) => state.fetchProducts);
+  const reevaluateAllOrders = useOrderStore((state) => state.reevaluateAllOrders);
 
   useEffect(() => {
     // Populate store views instantly from either network edge or local cache storage
@@ -20,6 +21,7 @@ export default function AppInitializer({ children }: { children: React.ReactNode
         // too means anything pending gets synced as soon as the app opens.
         await syncOfflineData();
         await Promise.all([fetchOrders(), fetchProducts()]);
+        reevaluateAllOrders();
       } catch (error) {
         console.error("Failed to initialize system orders fetch:", error);
       }
@@ -38,7 +40,7 @@ export default function AppInitializer({ children }: { children: React.ReactNode
     return () => {
       window.removeEventListener("online", handleOnline);
     };
-  }, [syncOfflineData, fetchOrders, fetchProducts]);
+  }, [syncOfflineData, fetchOrders, fetchProducts, reevaluateAllOrders]);
 
   return <>{children}</>;
 }

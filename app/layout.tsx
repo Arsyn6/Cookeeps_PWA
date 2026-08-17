@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { Quicksand, Nunito, Geist } from "next/font/google";
+import { Quicksand, Nunito } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import AppInitializer from "@/components/AppInitializer";
 import AuthProvider from "@/components/auth/AuthProvider";
+import PWARegistration from '@/components/PWARegistration';
 import "./globals.css";
 
 const softSans = Quicksand({
@@ -38,6 +39,7 @@ export default function RootLayout({
       >
         {/* handles Zustand store hydration and offline sync */}
         <AppInitializer>
+          <PWARegistration />
           <AuthProvider>
               {children}
             <Toaster />

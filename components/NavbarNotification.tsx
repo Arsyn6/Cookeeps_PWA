@@ -4,7 +4,7 @@
 import React, { useState, useEffect } from 'react';
 import { BellRing, BellOff, X, Check, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { subscribeUserToPush } from '@/utils/pushNotifications';
+import { subscribeUserToPush, unsubscribeUserFromPush } from '@/utils/pushNotifications';
 import { createClient } from '@/utils/supabase/client';
 
 const LEAD_TIME_OPTIONS = [
@@ -22,12 +22,29 @@ export default function NavbarNotification() {
 
   useEffect(() => {
     async function loadPreference() {
-      const hasBrowserPermission = 
-        'Notification' in window && Notification.permission === 'granted';
+      if (!('Notification' in window) || !('serviceWorker' in navigator)) return;
+
+      // Notification.permission === 'granted' only means the browser *would*
+      // allow a subscription — it doesn't mean one actually exists. A prior
+      // subscribe() attempt could have failed after permission was granted,
+      // or the subscription could have been silently dropped by the browser.
+      // Check for a real, currently-active PushSubscription instead.
+      let hasActiveSubscription = false;
+      if (Notification.permission === 'granted') {
+        try {
+          const registration = await navigator.serviceWorker.ready;
+          const subscription = await registration.pushManager.getSubscription();
+          hasActiveSubscription = !!subscription;
+        } catch {
+          hasActiveSubscription = false;
+        }
+      }
 
       const supabase = createClient();
-      const { data: { user } } = await supabase.auth.getUser();
-      
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+
       if (user) {
         const { data } = await supabase
           .from('user_push_subscriptions')
@@ -37,7 +54,7 @@ export default function NavbarNotification() {
 
         if (data) {
           setLeadTime(data.lead_time_hours);
-          setIsEnabled(hasBrowserPermission);
+          setIsEnabled(hasActiveSubscription);
         }
       }
     }
@@ -46,9 +63,29 @@ export default function NavbarNotification() {
 
   const handleSelectOption = async (selectedTime: number) => {
     if (!('Notification' in window)) {
-      toast.error("Not Supported", {
-        description: "Push notifications are not supported by your browser."
+      toast.error('Not Supported', {
+        description: 'Push notifications are not supported by your browser.',
       });
+      return;
+    }
+
+    // If clicking the currently active option, unsubscribe/turn off
+    if (isEnabled && leadTime === selectedTime) {
+      setIsSaving(true);
+      try {
+        const success = await unsubscribeUserFromPush();
+        setIsEnabled(!success ? isEnabled : false);
+        if (success) {
+          toast.info('Notifications Disabled');
+        } else {
+          toast.error('Failed to disable notifications.');
+        }
+      } catch (err) {
+        console.error('Failed to disable notifications:', err);
+        toast.error('Failed to disable notifications.');
+      } finally {
+        setIsSaving(false);
+      }
       return;
     }
 
@@ -56,11 +93,11 @@ export default function NavbarNotification() {
     setIsSaving(true);
 
     try {
-      // 1. If previously blocked by user, direct them to browser settings
+      // If previously blocked by user, direct to browser settings
       // (Browsers automatically prevent website re-prompting once explicitly blocked)
       if (Notification.permission === 'denied') {
-        toast.error("Notifications Blocked", {
-          description: "Please unblock notifications in your browser address bar settings to enable alerts."
+        toast.error('Notifications Blocked', {
+          description: 'Please unblock notifications in your browser address bar settings to enable alerts.',
         });
         setIsEnabled(false);
         return;
@@ -73,23 +110,23 @@ export default function NavbarNotification() {
         const success = await subscribeUserToPush(selectedTime);
         if (success) {
           setIsEnabled(true);
-          toast.success("Notifications Enabled", {
-            description: `You will be notified ${LEAD_TIME_OPTIONS.find(o => o.value === selectedTime)?.label.toLowerCase()}.`
+          toast.success('Notifications Enabled', {
+            description: `You will be notified ${LEAD_TIME_OPTIONS.find((o) => o.value === selectedTime)?.label.toLowerCase()}.`,
           });
         } else {
           setIsEnabled(false);
         }
       } else {
         setIsEnabled(false);
-        toast.warning("Permission Required", {
-          description: "Notification access was not granted."
+        toast.warning('Permission Required', {
+          description: 'Notification access was not granted.',
         });
       }
     } catch (err) {
-      console.error("Failed to update notification settings:", err);
+      console.error('Failed to update notification settings:', err);
       setIsEnabled(false);
-      toast.error("Error", {
-        description: "An error occurred while setting up notifications."
+      toast.error('Error', {
+        description: 'An error occurred while setting up notifications.',
       });
     } finally {
       setIsSaving(false);
@@ -105,12 +142,12 @@ export default function NavbarNotification() {
         aria-label="Notification Settings"
       >
         {isEnabled ? (
-          <BellRing className="w-5 h-5 text-brand-neutral" />
+          <BellRing className="w-5 h-5 text-brand-surface" />
         ) : (
           <BellOff className="w-5 h-5 text-nav-link/70 hover:text-nav-link" />
         )}
         {isEnabled && (
-          <span className="absolute top-2 right-2 w-2 h-2 bg-brand-neutral rounded-full ring-2 ring-brand-primary" />
+          <span className="absolute top-2 right-2 w-2 h-2 bg-brand-action rounded-full ring-2 ring-brand-primary" />
         )}
       </button>
 
@@ -118,17 +155,14 @@ export default function NavbarNotification() {
       {isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
           <div className="bg-brand-surface rounded-2xl p-6 max-w-md w-full shadow-2xl border border-brand-primary/10 text-brand-primary">
-            
             {/* Modal Header */}
             <div className="flex items-center justify-between pb-4 border-b border-brand-primary/10">
               <div className="flex items-center gap-2">
                 <BellRing className="w-5 h-5 text-brand-neutral" />
-                <h3 className="font-bold text-lg text-brand-primary">
-                  Deadline Reminders
-                </h3>
+                <h3 className="font-bold text-lg text-brand-primary">Deadline Reminders</h3>
               </div>
-              <button 
-                onClick={() => setIsOpen(false)} 
+              <button
+                onClick={() => setIsOpen(false)}
                 className="p-1 rounded-lg text-brand-primary/50 hover:bg-brand-bg hover:text-brand-primary transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
@@ -155,15 +189,14 @@ export default function NavbarNotification() {
                     }`}
                   >
                     <span>{option.label}</span>
-                    
+
                     {/* Right-side Checkmark / Spinner */}
-                    {isSelected && (
-                      isSaving ? (
+                    {isSelected &&
+                      (isSaving ? (
                         <Loader2 className="w-4 h-4 text-brand-neutral animate-spin" />
                       ) : (
                         <Check className="w-5 h-5 text-brand-neutral stroke-[2.5]" />
-                      )
-                    )}
+                      ))}
                   </button>
                 );
               })}

@@ -81,12 +81,10 @@ export default function Navbar() {
         {user && <NavbarNotification />}
 
         <button 
+          type="button"
           onClick={() => setIsOpen(!isOpen)}
-          onTouchStart={(e) => {
-            e.preventDefault(); 
-            setIsOpen(!isOpen);
-          }}
-          className="md:hidden p-2 focus:outline-none cursor-pointer relative z-50"
+          /* Removed onTouchStart to allow normal touch-manipulation tap actions */
+          className="md:hidden p-2 rounded-lg active:bg-brand-neutral/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-neutral cursor-pointer touch-manipulation relative z-50"
           aria-label="Toggle Menu"
         >
           {isOpen ? (
@@ -104,27 +102,55 @@ export default function Navbar() {
           )}
         </button>
       </div>
-      
-      {/* Mobile Dropdown Menu */}
+
+      {/* Backdrop Overlay */}
       {isOpen && (
-        <div className="absolute top-[60px] left-0 w-full bg-nav-bg flex flex-col p-4 md:hidden shadow-lg z-[9999]">
-          <a href="/" onClick={() => setIsOpen(false)} className="py-2 text-nav-link border-b border-gray-700">Home</a>
-          
-          {/* Hide mobile links and sign-out if logged out */}
-          {user && (
-            <>
-              <a href="/Products" onClick={() => setIsOpen(false)} className="py-2 text-nav-link border-b border-gray-700">Products</a>
-              <a href="/History" onClick={() => setIsOpen(false)} className="py-2 text-nav-link border-b border-gray-700 mb-2">History</a>
-              <button 
-                onClick={handleSignOut} 
-                className="py-2 text-left text-xs text-red-400 hover:text-red-300 font-medium cursor-pointer"
-              >
-                Sign Out
-              </button>
-            </>
-          )}
+        <div
+          className="fixed inset-0 bg-black/40 z-40 backdrop-blur-sm transition-opacity md:hidden"
+          onClick={() => setIsOpen(false)}
+        />
+      )}
+      
+      {/* Mobile Drawer Menu (Replaces the absolute dropdown) */}
+      <div 
+        className={`fixed top-0 right-0 h-full w-64 bg-nav-bg flex flex-col p-6 md:hidden shadow-xl z-50 transition-transform duration-200 ease-in-out ${
+          isOpen ? "translate-x-0" : "translate-x-full"
+        }`}
+        onClick={(e) => e.stopPropagation()} // Keeps clicks inside the drawer from closing it
+      >
+        {/* Added spacing at the top so links don't hide behind your close button */}
+        <div className="h-16 flex items-center justify-end mb-4">
+          {/* Spacer matching navbar height */}
         </div>
-      )} 
+
+        <a href="/" 
+          onClick={() => setIsOpen(false)} 
+          className="py-3 text-nav-link border-b border-gray-700"
+        >
+          Home
+        </a>
+        
+        {/* Hide mobile links and sign-out if logged out */}
+        {user && (
+          <>
+            <a href="/Products" onClick={() => setIsOpen(false)} className="py-3 text-nav-link border-b border-gray-700">
+              Products
+            </a>
+            <a href="/History" onClick={() => setIsOpen(false)} className="py-3 text-nav-link border-b border-gray-700">
+              History
+            </a>
+            <button 
+              onClick={() => {
+                handleSignOut();
+                setIsOpen(false);
+              }} 
+              className="py-3 text-left text-brand-action hover:text-brand-action border-b border-brand-action cursor-pointer touch-manipulation"
+            >
+              Sign Out
+            </button>
+          </>
+        )}
+      </div> 
     </nav>
   );
 }

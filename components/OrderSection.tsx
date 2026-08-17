@@ -17,7 +17,7 @@ export default function OrderSection() {
   } = useOrdersPage();
 
   return (
-    <section className="w-full p-5 sm:p-6 bg-brand-surface border border-brand-neutral/10 rounded-2xl shadow-sm space-y-5">
+    <section className="w-full p-5 sm:p-6 bg-brand-surface border border-brand-neutral/10 rounded-2xl shadow-sm shadow-brand-neutral/40 space-y-5">
       <h1 className="text-nav-bg text-xl font-bold">All Orders</h1>
 
       {/* Control Panel */}
@@ -27,12 +27,12 @@ export default function OrderSection() {
           placeholder="Search customer name..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full md:w-72 px-3.5 py-2 text-sm bg-brand-surface border border-brand-neutral/20 rounded-lg focus:outline-none focus:border-brand-action/50 text-brand-primary placeholder-brand-neutral/50 transition-colors"
+          className="w-full md:w-72 px-3.5 py-2 text-sm bg-brand-surface border border-brand-neutral/40 rounded-lg focus:outline-none focus:border-brand-action/50 text-brand-primary placeholder-brand-neutral/60 transition-colors"
         />
 
         <div className="flex flex-wrap w-full md:w-auto items-center gap-3 justify-end">
           <div className="flex items-center gap-1.5 text-xs">
-            <span className="text-brand-neutral/60 font-medium">Payment:</span>
+            <span className="text-brand-neutral font-medium">Payment:</span>
             <select
               value={paymentFilter}
               onChange={(e) => setPaymentFilter(e.target.value as any)}
@@ -45,7 +45,7 @@ export default function OrderSection() {
           </div>
 
           <div className="flex items-center gap-1.5 text-xs">
-            <span className="text-brand-neutral/60 font-medium">Sort By:</span>
+            <span className="text-brand-neutral font-medium">Sort By:</span>
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}

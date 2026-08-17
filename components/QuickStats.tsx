@@ -31,27 +31,31 @@ export default function QuickStats() {
   );
 
   return (
+    <div className="gap-4 justify-between w-full">
+      
+    <p className= "mb-4 ml-4 text-lg font-bold text-brand-primary text-shadow-sm shadow-brand-surface w-full"></p>
     <section className="grid grid-cols-2 sm:grid-cols-4 gap-4 w-full">
       <StatusCard
         title="Total Orders"
         value={stats.total}
-        subtext="All active streams"
+        // All active streams
       />
       <StatusCard
         title="Unpaid Orders"
         value={stats.unpaid}
-        subtext="Payment pending"
+        // Payment pending
       />
       <StatusCard
         title="Ready Orders"
         value={stats.ready}
-        subtext="Waiting for pickup"
+        // Waiting for pickup
       />
       <StatusCard
         title="Low on Stock"
         value={lowStockCount}
-        subtext="Restock right away"
+        // Restock right away
       />
     </section>
+    </div>
   );
 }

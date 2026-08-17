@@ -85,7 +85,7 @@ export default function AddProductModal({ isOpen, onClose }: AddProductModalProp
       />
 
       {/* Modal Card Content Container */}
-      <div className="relative w-full max-w-md bg-brand-surface border border-brand-neutral/10 rounded-2xl shadow-xl p-6 space-y-4 animate-in fade-in zoom-in-95 duration-150">
+      <div className="relative w-full max-w-md bg-brand-surface border border-brand-neutral/10 rounded-2xl shadow-xl p-6 space-y-4 animate-in duration-150 fade-in zoom-in-95 ">
         <div>
           <h2 className="text-nav-bg text-lg font-bold">Add New Product</h2>
           <hr className="border-brand-neutral/20 my-4" />
@@ -167,7 +167,7 @@ export default function AddProductModal({ isOpen, onClose }: AddProductModalProp
             </div>
 
             <div className="space-y-1">
-              <label className="text-[12px] font-bold text-brand-neutral uppercase tracking-wider">Low Stock Warning</label>
+              <label className="text-[12px] font-bold text-brand-neutral uppercase tracking-wider">Low Stock At</label>
               <input
                 type="number"
                 required
