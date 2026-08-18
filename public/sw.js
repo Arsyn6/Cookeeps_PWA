@@ -52,10 +52,7 @@ self.addEventListener('notificationclick', (event) => {
   );
 });
 
-// --- Config -----------------------------------------------------------------
-// These are the anon key + project URL — both PUBLIC by design (Supabase's
-// security boundary is RLS, not secrecy of these values), so hardcoding them
-// here is fine. sw.js is a static file served as-is; it never goes through
+// These are the PUBLIC so hardcoding is fine. sw.js is a static file served as-is; it never goes through
 // Next.js's env-var build substitution, so process.env would be undefined.
 const SUPABASE_URL = 'https://zfubodwubwsemxupbtfv.supabase.co';
 const SUPABASE_ANON_KEY = 'process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY';
