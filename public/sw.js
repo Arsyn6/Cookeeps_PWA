@@ -7,8 +7,7 @@ self.addEventListener('push', (event) => {
 
   const options = {
     body: payload.body, // Contains Customer Name & Due Date
-    icon: '/icon-192x192.png',
-    badge: '/badge-72x72.png',
+    icon: '/images/icons/icon-192x192.png',
     vibrate: [100, 50, 100],
     data: {
       orderId: payload.orderId,
@@ -52,10 +51,13 @@ self.addEventListener('notificationclick', (event) => {
   );
 });
 
-// These are the PUBLIC so hardcoding is fine. sw.js is a static file served as-is; it never goes through
+// --- Config -----------------------------------------------------------------
+// These are the anon key + project URL — both PUBLIC by design (Supabase's
+// security boundary is RLS, not secrecy of these values), so hardcoding them
+// here is fine. sw.js is a static file served as-is; it never goes through
 // Next.js's env-var build substitution, so process.env would be undefined.
-const SUPABASE_URL = 'https://zfubodwubwsemxupbtfv.supabase.co';
-const SUPABASE_ANON_KEY = 'process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY';
+const SUPABASE_URL = 'https://YOUR_PROJECT_REF.supabase.co';
+const SUPABASE_ANON_KEY = 'YOUR_ANON_KEY';
 
 // --- Minimal IndexedDB access, compatible with idb-keyval's default store ---
 // (db: 'keyval-store', store: 'keyval') — matches utils/sessionMirror.ts on
@@ -147,8 +149,7 @@ async function getValidAccessToken() {
 
 // Browsers rotate/expire push subscriptions (endpoint changes) without asking —
 // this fires when that happens. Without handling it, the old subscription in
-// Supabase silently goes stale and the edge function keeps failing to deliver
-// to it forever (with nothing telling the user their notifications stopped).
+// Supabase silently goes stale and the notifications stopped
 self.addEventListener('pushsubscriptionchange', (event) => {
   event.waitUntil(
     (async () => {
@@ -171,19 +172,32 @@ self.addEventListener('pushsubscriptionchange', (event) => {
           return;
         }
 
+        const authHeaders = {
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${session.access_token}`,
+          'Content-Type': 'application/json',
+        };
+
+        // The old endpoint is gone/invalid after rotation — an upsert for the
+        // NEW subscription will never match that old row under any conflict
+        // target, since the endpoint value itself is what changed. Without
+        // this explicit delete, the dead row is simply left behind alongside
+        // a new one, and the edge function keeps failing against it forever.
+        if (oldSubscription?.endpoint) {
+          await fetch(
+            `${SUPABASE_URL}/rest/v1/user_push_subscriptions?endpoint=eq.${encodeURIComponent(oldSubscription.endpoint)}`,
+            { method: 'DELETE', headers: authHeaders }
+          );
+        }
+
         // Direct REST write, RLS-scoped to this user's own row via their
         // access token — same security model the rest of the app already
         // relies on client-side, just without a browser tab open.
         const res = await fetch(
-          `${SUPABASE_URL}/rest/v1/user_push_subscriptions?on_conflict=user_id`,
+          `${SUPABASE_URL}/rest/v1/user_push_subscriptions?on_conflict=endpoint`,
           {
             method: 'POST',
-            headers: {
-              apikey: SUPABASE_ANON_KEY,
-              Authorization: `Bearer ${session.access_token}`,
-              'Content-Type': 'application/json',
-              Prefer: 'resolution=merge-duplicates,return=minimal',
-            },
+            headers: { ...authHeaders, Prefer: 'resolution=merge-duplicates,return=minimal' },
             body: JSON.stringify({
               user_id: session.user_id,
               subscription: newSubscription.toJSON(),

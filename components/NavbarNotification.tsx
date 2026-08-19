@@ -29,14 +29,13 @@ export default function NavbarNotification() {
       // subscribe() attempt could have failed after permission was granted,
       // or the subscription could have been silently dropped by the browser.
       // Check for a real, currently-active PushSubscription instead.
-      let hasActiveSubscription = false;
+      let activeSubscription: PushSubscription | null = null;
       if (Notification.permission === 'granted') {
         try {
           const registration = await navigator.serviceWorker.ready;
-          const subscription = await registration.pushManager.getSubscription();
-          hasActiveSubscription = !!subscription;
+          activeSubscription = await registration.pushManager.getSubscription();
         } catch {
-          hasActiveSubscription = false;
+          activeSubscription = null;
         }
       }
 
@@ -46,15 +45,31 @@ export default function NavbarNotification() {
       } = await supabase.auth.getUser();
 
       if (user) {
-        const { data } = await supabase
-          .from('user_push_subscriptions')
-          .select('lead_time_hours')
-          .eq('user_id', user.id)
-          .maybeSingle();
+        // A user can now have one row per device. Look up THIS device's own
+        // row by endpoint active subscription; otherwise fall
+        // back to the most recently updated row just to show a sensible
+        // default lead time. Either way, .maybeSingle() can no longer see
+        // more than one row, since we're always filtering to at most one.
+        const query = activeSubscription
+          ? supabase
+              .from('user_push_subscriptions')
+              .select('lead_time_hours')
+              .eq('user_id', user.id)
+              .eq('endpoint', activeSubscription.endpoint)
+              .maybeSingle()
+          : supabase
+              .from('user_push_subscriptions')
+              .select('lead_time_hours')
+              .eq('user_id', user.id)
+              .order('updated_at', { ascending: false })
+              .limit(1)
+              .maybeSingle();
+
+        const { data } = await query;
 
         if (data) {
           setLeadTime(data.lead_time_hours);
-          setIsEnabled(hasActiveSubscription);
+          setIsEnabled(!!activeSubscription);
         }
       }
     }
@@ -153,7 +168,7 @@ export default function NavbarNotification() {
 
       {/* Preferences Modal */}
       {isOpen && (
-        <div className="fixed inset-0 z-55 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
           <div className="bg-brand-surface rounded-2xl p-6 max-w-md w-full shadow-2xl border border-brand-primary/10 text-brand-primary">
             {/* Modal Header */}
             <div className="flex items-center justify-between pb-4 border-b border-brand-primary/10">

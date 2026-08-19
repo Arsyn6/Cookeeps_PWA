@@ -59,15 +59,17 @@ export async function subscribeUserToPush(leadTimeHours: number): Promise<boolea
 
   if (!user) return false;
 
-  const { error } = await supabase.from('user_push_subscriptions').upsert(
-    {
-      user_id: user.id,
-      subscription: subscription.toJSON(),
-      lead_time_hours: leadTimeHours,
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: 'user_id' }
-  );
+  const { error } = await supabase
+    .from('user_push_subscriptions')
+    .upsert(
+      {
+        user_id: user.id,
+        subscription: subscription.toJSON(),
+        lead_time_hours: leadTimeHours,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: 'endpoint' }
+    );
 
   if (error) {
     console.error('Error saving subscription:', error);
@@ -88,11 +90,14 @@ export async function unsubscribeUserFromPush(): Promise<boolean> {
     data: { user },
   } = await supabase.auth.getUser();
 
+  let endpoint: string | null = null;
+
   try {
     if ('serviceWorker' in navigator) {
       const registration = await navigator.serviceWorker.ready;
       const subscription = await registration.pushManager.getSubscription();
       if (subscription) {
+        endpoint = subscription.endpoint;
         await subscription.unsubscribe();
       }
     }
@@ -103,13 +108,17 @@ export async function unsubscribeUserFromPush(): Promise<boolean> {
     // pushed to and failing silently on the edge function side).
   }
 
-  if (user) {
-    const { error } = await supabase.from('user_push_subscriptions').delete().eq('user_id', user.id);
+  if (user && endpoint) {
+    const { error } = await supabase
+      .from('user_push_subscriptions')
+      .delete()
+      .eq('user_id', user.id)
+      .eq('endpoint', endpoint);
     if (error) {
       console.error('Failed to delete subscription row:', error);
       return false;
     }
   }
-
+ 
   return true;
 }

@@ -74,11 +74,12 @@ Deno.serve(async (_req) => {
       const formattedDueDate = new Date(order.due_date).toLocaleString('id-ID', {
         dateStyle: 'medium',
         timeStyle: 'short',
+        //en-GB
       });
 
       // Include Customer Name and Due Date in notification message
       const payload = JSON.stringify({
-        title: '⏰ Order Deadline',
+        title: 'ORDER DEADLINE',
         body: `Order for ${order.customer_name} is due on ${formattedDueDate}!`,
         orderId: order.id,
       });
@@ -98,7 +99,7 @@ Deno.serve(async (_req) => {
           .from('sent_order_notifications')
           .upsert(
             { order_id: order.id, lead_time_hours: leadTimeHours },
-            { onConflict: 'order_id,lead_time_hours', ignoreDuplicates: true }
+            { onConflict: 'endpoint,lead_time_hours', ignoreDuplicates: true }
           );
       } catch (err) {
         console.error('Push dispatch failed for sub:', sub.id, err);
