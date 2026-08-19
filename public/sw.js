@@ -7,7 +7,7 @@ self.addEventListener('push', (event) => {
 
   const options = {
     body: payload.body, // Contains Customer Name & Due Date
-    icon: '/images/icons/icon-192x192.png',
+    icon: 'payload.icon || ${origin}/images/icons/icon-192x192.png',
     vibrate: [100, 50, 100],
     data: {
       orderId: payload.orderId,
