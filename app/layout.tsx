@@ -21,7 +21,6 @@ const softData = Nunito({
 export const metadata: Metadata = {
   title: "Cookeeps - Order Management PWA",
   description: "Automated order tracking, inventory management, and deadline alerts.",
-  manifest: "/manifest.json",
 };
 
 export default function RootLayout({

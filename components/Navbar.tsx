@@ -118,7 +118,7 @@ export default function Navbar() {
         }`}
         onClick={(e) => e.stopPropagation()} // Keeps clicks inside the drawer from closing it
       >
-        {/* Added spacing at the top so links don't hide behind your close button */}
+        {/* Added spacing at the top so links don't hide behind close button */}
         <div className="h-16 flex items-center justify-end mb-4">
           {/* Spacer matching navbar height */}
         </div>

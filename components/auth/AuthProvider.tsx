@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { createClient } from "@/utils/supabase/client"; // Adjust path to your Supabase client
-import { useOrderStore } from "@/store/useOrderStore"; // Adjust path to your Zustand store
+import { createClient } from "@/utils/supabase/client"; 
+import { useOrderStore } from "@/store/useOrderStore"; 
 
 export default function AuthProvider({ children }: { children: React.ReactNode }) {
   // Local state to block rendering until Supabase responds

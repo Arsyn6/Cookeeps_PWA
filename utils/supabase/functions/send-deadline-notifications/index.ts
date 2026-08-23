@@ -95,12 +95,14 @@ Deno.serve(async (_req) => {
         // instead of an error if another concurrent run already inserted the
         // same (order_id, lead_time_hours) row — requires the unique
         // constraint mentioned above.
+        
         await supabase
           .from('sent_order_notifications')
           .upsert(
             { order_id: order.id, lead_time_hours: leadTimeHours },
             { onConflict: 'endpoint,lead_time_hours', ignoreDuplicates: true }
-          );
+       );
+       
       } catch (err) {
         console.error('Push dispatch failed for sub:', sub.id, err);
 
