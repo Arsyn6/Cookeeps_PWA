@@ -168,7 +168,7 @@ export default function NavbarNotification() {
 
       {/* Preferences Modal */}
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
+        <div className="fixed inset-0 z-55 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
           <div className="bg-brand-surface rounded-2xl p-6 max-w-md w-full shadow-2xl border border-brand-primary/10 text-brand-primary">
             {/* Modal Header */}
             <div className="flex items-center justify-between pb-4 border-b border-brand-primary/10">
