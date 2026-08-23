@@ -206,8 +206,8 @@ export default function ReceiptModal({ isOpen, onClose, order }: ReceiptModalPro
                   </h1>
                 </div>
                 <p className="text-[10px] text-brand-primary leading-tight">
-                  Jl. jalanan nomor No. 25, dua puluh lima<br />
-                  Contact: 081231234125
+                  Jl. Garuda Kencana III, Kencana Loka, BSD City<br />
+                  Contact: 081398715876
                 </p>
               </div>
 
@@ -297,7 +297,7 @@ export default function ReceiptModal({ isOpen, onClose, order }: ReceiptModalPro
               {/* Payment Instructions */}
               <div className="text-center pt-1 text-[10px] text-brand-primary space-y-2">
                 <p>Payment can be made via:</p>
-                <p className="font-bold text-brand-primary ">BCA Transfer: 1234567890</p>
+                <p className="font-bold text-brand-primary ">BCA Transfer: 00602112660</p>
                 <p className="pt-2 italic">Thank you for your order!</p>
               </div>
             </div>

@@ -48,7 +48,7 @@ export default function AuthForm() {
         </div>
         <CardTitle className="text-2xl font-bold text-brand-primary">Admin Sign In</CardTitle>
         <CardDescription className="text-brand-primary/70 text-sm">
-          Sign in to manage order tracking and inventory
+          Access order tracking and inventory management
         </CardDescription>
       </CardHeader>
 

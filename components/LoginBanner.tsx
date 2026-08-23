@@ -31,11 +31,11 @@ export default function LoginBanner() {
   return (
     <div className="w-full bg-white border border-brand-primary/10 rounded-2xl p-4 shadow-sm flex items-center justify-between">
       <span className="text-brand-primary font-medium text-sm">
-        You're not logged in, click here
+        You're not Signed in, click here
       </span>
       <Link href="/Login">
         <Button className="bg-brand-primary hover:bg-brand-primary/90 text-brand-surface font-semibold rounded-xl text-xs px-4 py-2 cursor-pointer transition-all">
-          Log In
+          Sign In
         </Button>
       </Link>
     </div>

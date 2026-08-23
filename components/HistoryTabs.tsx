@@ -27,7 +27,7 @@ export default function HistoryTabs({ activeTab, setActiveTab }: HistoryTabsProp
             : "text-brand-neutral/50 hover:text-brand-neutral"
         }`}
       >
-        Stock Adjustment Logs
+        Stock Logs
       </button>
     </div>
   );

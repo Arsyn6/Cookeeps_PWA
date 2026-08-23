@@ -36,7 +36,6 @@ export interface ProductData {
   price: number;
   currentStock: number;
   lowStockThreshold: number;
-  imageUrl: string | null;
 }
 
 export interface OrderItemInput {
@@ -143,7 +142,6 @@ interface ProductRow {
   stock: number;
   low_stock_threshold: number;
   tag: ProductData['tag'];
-  image_url: string | null;
 }
 
 // --- Small shared helpers ---
@@ -744,7 +742,6 @@ export const useOrderStore = create<OrderStore>()(
             currentStock: Math.max(0, p.stock),
             lowStockThreshold: p.low_stock_threshold,
             tag: p.tag,
-            imageUrl: p.image_url,
           }));
           set({ products: mappedProducts, isLoadingProducts: false });
         } else {

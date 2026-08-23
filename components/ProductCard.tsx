@@ -30,7 +30,7 @@ export default function ProductCard({
   }, [product.currentStock]);
 
   const handleDoneClick = () => {
-    // Save only the finalized calculation once to Supabase & logs table!
+    // Save only the finalized calculation once to Supabase & logs table
     updateStockLevel(product.id, localStock, "Batch Edit");
     toggleEditMode(product.id);
   };
