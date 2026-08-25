@@ -67,6 +67,15 @@ export default function ReceiptModal({ isOpen, onClose, order }: ReceiptModalPro
     return cleaned;
   };
 
+  const statusTranslate = (status: "Paid" | "Unpaid") => {
+    switch (status) {
+      case "Paid":
+        return "Lunas";
+      case "Unpaid":
+        return "Belum Lunas";
+    }
+  };
+
   // Capture thermal receipt div as high-res PNG image blob/download
 
   const generatePngBlob = async (): Promise<Blob | null> => {
@@ -109,7 +118,8 @@ export default function ReceiptModal({ isOpen, onClose, order }: ReceiptModalPro
       `Halo *${order.customer_name}*, terima kasih telah memesan di *Sissy Cookies*!\n\n` +
       `Berikut ringkasan nota/invoice pesanan anda:\n` +
       `• *Total Tagihan:* ${formatRupiah(grandTotal)}\n` +
-      `• *Status Pembayaran:* ${order.payment_status.toUpperCase()}\n\n`;
+      `• *Status Pembayaran:* ${statusTranslate(order.payment_status)}\n\n`+
+      `• *Transfer BCA:* 00602112660\n`;
 
     const waUrl = `https://wa.me/${formattedPhone}?text=${encodeURIComponent(messageText)}`;
     window.open(waUrl, "_blank");
