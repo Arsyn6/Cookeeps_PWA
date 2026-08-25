@@ -131,7 +131,7 @@ export default function OrderCard({ order }: OrderCardProps) {
             </div>
             
             <p className="text-xs text-brand-neutral/70">
-              <span className="font-medium text-brand-neutral">{totalItemTypesCount} variants</span>  &bull;  <span className="font-semibold font-data text-brand-neutral">{totalQuantity} stoples</span>
+              <span className="font-medium text-brand-neutral">{totalItemTypesCount} varieties</span>  &bull;  <span className="font-semibold font-data text-brand-neutral">{totalQuantity} items</span>
             </p>
           </div>
         </div>

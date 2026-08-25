@@ -90,7 +90,7 @@ export default function ProductCard({
         <div>
           <p className="text-[9px] font-bold text-brand-neutral uppercase tracking-wider">Stock Count</p>
           <p className="text-base font-black text-brand-primary">
-             {Math.max(0, product.currentStock)} <span className="text-[10px] font-normal text-brand-neutral/90">toples</span>
+             {Math.max(0, product.currentStock)} 
           </p>
         </div>
 
