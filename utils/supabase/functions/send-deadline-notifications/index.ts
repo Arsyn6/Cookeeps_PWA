@@ -100,7 +100,7 @@ Deno.serve(async (_req) => {
           .from('sent_order_notifications')
           .upsert(
             { order_id: order.id, lead_time_hours: leadTimeHours },
-            { onConflict: 'endpoint,lead_time_hours', ignoreDuplicates: true }
+            { onConflict: 'endpoint, lead_time_hours', ignoreDuplicates: true }
        );
        
       } catch (err) {

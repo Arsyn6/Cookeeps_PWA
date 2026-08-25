@@ -64,7 +64,6 @@ export async function subscribeUserToPush(leadTimeHours: number): Promise<boolea
     .upsert(
       {
         user_id: user.id,
-        endpoint: subscription.endpoint,
         subscription: subscription.toJSON(),
         lead_time_hours: leadTimeHours,
         updated_at: new Date().toISOString(),
